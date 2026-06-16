@@ -1,45 +1,59 @@
 {
   "name": "aegispay",
   "version": "0.1.0",
-  "description": "Production-grade payment orchestration SDK",
+  "description": "Gateway-agnostic TypeScript payment orchestration SDK",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "build": "tsc",
-    "build:prod": "tsc --project tsconfig.prod.json",
-    "dev": "tsc --watch",
-    "example": "npx ts-node src/example.ts",
+    "clean": "node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true}); fs.rmSync('coverage',{recursive:true,force:true}); fs.rmSync('.npm-cache',{recursive:true,force:true});\"",
+    "build": "tsc -p tsconfig.json",
     "test": "jest",
-    "test:ci": "jest --config=jest.config.ci.js --coverage --coverageReporters=text --coverageReporters=lcov --coverageReporters=json-summary",
-    "test:unit": "jest tests/unit",
-    "test:integration": "jest tests/integration",
-    "test:e2e": "jest tests/e2e",
-    "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e",
-    "benchmark": "npx ts-node src/benchmark/cli.ts",
-    "benchmark:tps": "npx ts-node src/benchmark/cli.ts --tps",
-    "benchmark:latency": "npx ts-node src/benchmark/cli.ts --latency",
-    "benchmark:concurrent": "npx ts-node src/benchmark/cli.ts --concurrent",
-    "lint": "eslint src/**/*.ts --quiet",
-    "lint:fix": "eslint src/**/*.ts --fix --quiet",
-    "format": "prettier --write \"src/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\"",
+    "lint": "eslint \"src/index.ts\" \"src/sdk/**/*.ts\" --quiet",
+    "format": "prettier --write \"src/index.ts\" \"src/sdk/**/*.ts\" \"tests/sdk/**/*.ts\" \"examples/**/*.ts\"",
+    "format:check": "prettier --check \"src/index.ts\" \"src/sdk/**/*.ts\" \"tests/sdk/**/*.ts\" \"examples/**/*.ts\"",
     "typecheck": "tsc --noEmit",
-    "prepare": "npm run build",
-    "prepublishOnly": "npm run lint && npm run typecheck && npm run test",
-    "ci": "npm run lint && npm run typecheck && npm run test:coverage && npm run benchmark",
-    "validate": "npm run ci"
+    "validate": "npm run clean && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run pack:dry-run",
+    "prepack": "npm run clean && npm run build",
+    "pack:dry-run": "npm pack --dry-run --cache .npm-cache"
   },
   "keywords": [
     "payment",
     "orchestration",
     "payment-gateway",
     "sdk",
-    "payment-processing"
+    "payment-processing",
+    "gateway-agnostic",
+    "typescript",
+    "idempotency",
+    "circuit-breaker"
   ],
-  "author": "",
+  "author": "AegisPay contributors",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aegispay/aegispay.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aegispay/aegispay/issues"
+  },
+  "homepage": "https://github.com/aegispay/aegispay#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@types/jest": "^29.5.0",
     "@types/node": "^20.0.0",
@@ -52,8 +66,5 @@
     "ts-jest": "^29.1.0",
     "ts-node": "^10.9.0",
     "typescript": "^5.0.0"
-  },
-  "dependencies": {
-    "uuid": "^9.0.0"
   }
 }
